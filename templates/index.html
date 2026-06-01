@@ -12,20 +12,19 @@
       --bg: #f0f4f8; --card: #ffffff; --border: #e2e8f0;
       --text: #1a202c; --muted: #718096;
       --amber: #d97706; --blue: #2563eb; --teal: #059669;
-      --red: #dc2626; --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --red: #dc2626; --green: #16a34a; --shadow: 0 2px 12px rgba(0,0,0,0.08);
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0f1117; --card: #1a1d27; --border: #2a2d3a;
         --text: #e2e8f0; --muted: #8892a4;
         --amber: #f59e0b; --blue: #378ADD; --teal: #1D9E75;
-        --red: #E24B4A; --shadow: 0 2px 12px rgba(0,0,0,0.3);
+        --red: #E24B4A; --green: #22c55e; --shadow: 0 2px 12px rgba(0,0,0,0.3);
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
 
-    /* Header */
     header { padding: 1.25rem 1.25rem 0.75rem; display: flex; justify-content: space-between; align-items: center; }
     .header-left h1 { font-size: 1.2rem; font-weight: 700; }
     .header-left p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
@@ -33,10 +32,8 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 
-    /* Alert */
     #alert { display: none; margin: 0.75rem 1.25rem; background: rgba(220,38,38,0.1); border: 1px solid var(--red); border-radius: 12px; padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--red); }
 
-    /* Big cards */
     .main-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.75rem 1.25rem; }
     .main-card { background: var(--card); border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
     .main-card .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
@@ -46,30 +43,28 @@
     .temp-val { color: var(--amber); }
     .hum-val { color: var(--blue); }
 
-    /* Info row */
     .info-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0 1.25rem 0.75rem; }
     .info-card { background: var(--card); border-radius: 14px; padding: 0.9rem 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
     .info-card .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
     .info-card .val { font-size: 1rem; font-weight: 600; color: var(--text); }
+    .air-good { color: var(--green); }
+    .air-poor { color: var(--red); }
 
-    /* Charts */
     .chart-section { padding: 0 1.25rem 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
     .chart-card { background: var(--card); border-radius: 16px; padding: 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
     .chart-card h3 { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-bottom: 0.75rem; }
     .chart-wrap { position: relative; height: 140px; }
 
-    /* Log */
     .log-section { padding: 0 1.25rem 2rem; }
     .log-card { background: var(--card); border-radius: 16px; padding: 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
     .log-card h3 { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-bottom: 0.75rem; }
-    .log-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+    .log-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
     .log-row:last-child { border-bottom: none; }
-    .log-time { color: var(--muted); font-size: 0.75rem; }
+    .log-time { color: var(--muted); font-size: 0.72rem; }
     .log-temp { color: var(--amber); font-weight: 600; }
     .log-hum { color: var(--blue); font-weight: 600; }
-    .log-comfort { color: var(--muted); font-size: 0.72rem; }
+    .log-air { font-size: 0.72rem; }
 
-    /* Desktop override */
     @media (min-width: 600px) {
       header { padding: 1.5rem 2rem 1rem; }
       .main-cards, .info-row { padding-left: 2rem; padding-right: 2rem; max-width: 700px; margin: 0 auto; width: 100%; }
@@ -82,7 +77,7 @@
   <header>
     <div class="header-left">
       <h1>🌡️ Weather Monitor</h1>
-      <p>Raspberry Pi 4 + DHT11</p>
+      <p>Raspberry Pi 4 + DHT11 + MQ135</p>
     </div>
     <div class="live-badge"><span class="dot"></span> LIVE</div>
   </header>
@@ -104,13 +99,23 @@
 
   <div class="info-row">
     <div class="info-card">
-      <div class="label">Comfort</div>
+      <div class="label">Comfort Index</div>
       <div class="val" id="comfort">--</div>
     </div>
     <div class="info-card">
+      <div class="label">Air Quality</div>
+      <div class="val" id="air">--</div>
+    </div>
+  </div>
+
+  <div class="info-row">
+    <div class="info-card">
       <div class="label">Last Updated</div>
       <div class="val" id="ts">--</div>
-      <div class="label" id="count" style="margin-top:4px">0 readings</div>
+    </div>
+    <div class="info-card">
+      <div class="label">Readings</div>
+      <div class="val" id="count">0</div>
     </div>
   </div>
 
@@ -161,7 +166,11 @@
       document.getElementById('h').textContent = d.humidity ?? '--';
       document.getElementById('ts').textContent = d.timestamp ?? '--';
       document.getElementById('comfort').textContent = d.comfort ?? '--';
-      document.getElementById('count').textContent = count + ' readings';
+      document.getElementById('count').textContent = count;
+
+      const airEl = document.getElementById('air');
+      airEl.textContent = d.air_status ?? '--';
+      airEl.className = 'val ' + (d.air_status && d.air_status.includes('Good') ? 'air-good' : 'air-poor');
 
       if (d.temperature !== null) {
         lbls.push(d.timestamp); tData.push(d.temperature); hData.push(d.humidity);
@@ -170,9 +179,18 @@
       }
 
       const alertEl = document.getElementById('alert');
-      if (d.temperature >= 35) { alertEl.style.display = 'block'; alertEl.textContent = '⚠️ High temperature: ' + d.temperature + '°C'; }
-      else if (d.humidity >= 85) { alertEl.style.display = 'block'; alertEl.textContent = '⚠️ High humidity: ' + d.humidity + '%'; }
-      else { alertEl.style.display = 'none'; }
+      if (d.temperature >= 35) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = '⚠️ High temperature: ' + d.temperature + '°C';
+      } else if (d.humidity >= 85) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = '⚠️ High humidity: ' + d.humidity + '%';
+      } else if (d.air_status && d.air_status.includes('Poor')) {
+        alertEl.style.display = 'block';
+        alertEl.textContent = '⚠️ Poor air quality detected!';
+      } else {
+        alertEl.style.display = 'none';
+      }
 
       if (tData.length > 1) {
         const td = (d.temperature - tData[tData.length - 2]).toFixed(1);
@@ -181,14 +199,14 @@
         document.getElementById('h-trend').textContent = (hd >= 0 ? '▲ ' : '▼ ') + Math.abs(hd) + '% vs last';
       }
 
-      logRows.unshift({ time: d.timestamp, t: d.temperature, h: d.humidity, c: d.comfort });
+      logRows.unshift({ time: d.timestamp, t: d.temperature, h: d.humidity, c: d.comfort, a: d.air_status });
       if (logRows.length > 10) logRows.pop();
       document.getElementById('log').innerHTML = logRows.map(r =>
         `<div class="log-row">
           <span class="log-time">${r.time}</span>
           <span class="log-temp">${r.t ?? '--'}°C</span>
           <span class="log-hum">${r.h ?? '--'}%</span>
-          <span class="log-comfort">${r.c ?? '--'}</span>
+          <span class="log-air">${r.a ?? '--'}</span>
         </div>`
       ).join('');
     });
