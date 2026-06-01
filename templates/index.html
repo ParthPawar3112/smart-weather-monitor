@@ -1,110 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Smart Weather Monitor</title>
+  <meta name="theme-color" content="#0f1117"/>
+  <title>Weather Monitor</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root { --blue:#378ADD; --teal:#1D9E75; --amber:#EF9F27; --red:#E24B4A; --bg:#0f1117; --card:#1a1d27; --border:#2a2d3a; --text:#e2e8f0; --muted:#8892a4; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; }
-    header { padding:1.5rem 2rem; border-bottom:1px solid var(--border); }
-    header h1 { font-size:1.4rem; font-weight:600; }
-    header span { font-size:0.8rem; color:var(--muted); }
-    .dot { width:8px; height:8px; border-radius:50%; background:var(--teal); display:inline-block; margin-right:6px; animation:pulse 2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-    main { max-width:1000px; margin:0 auto; padding:2rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; margin-bottom:2rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; }
-    .card-label { font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.5rem; }
-    .card-value { font-size:2.5rem; font-weight:700; }
-    .card-unit { font-size:1rem; color:var(--muted); }
-    .card-sub { font-size:0.8rem; color:var(--muted); margin-top:.3rem; }
-    .temp-color { color:var(--amber); }
-    .hum-color { color:var(--blue); }
-    .time-color { color:var(--teal); font-size:1.4rem; }
-    #alert { display:none; background:rgba(226,75,74,.15); border:1px solid var(--red); border-radius:8px; padding:.75rem 1rem; font-size:.875rem; color:#f09595; margin-bottom:1.5rem; }
-    .charts { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:2rem; }
-    @media(max-width:600px){ .charts { grid-template-columns:1fr; } }
-    .chart-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; }
-    .chart-box h3 { font-size:.85rem; color:var(--muted); font-weight:500; margin-bottom:1rem; }
-    .chart-wrap { position:relative; height:180px; }
-    table { width:100%; border-collapse:collapse; font-size:.875rem; }
-    thead th { color:var(--muted); font-weight:500; text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--border); }
-    tbody tr:hover { background:rgba(255,255,255,.03); }
-    tbody td { padding:.5rem .75rem; border-bottom:1px solid var(--border); }
-    .tbl-temp { color:var(--amber); }
-    .tbl-hum { color:var(--blue); }
-    .tbl-ok { color:var(--teal); font-size:.75rem; }
-    .tbl-err { color:var(--red); font-size:.75rem; }
-    .log-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; }
-    .section-title { font-size:.9rem; color:var(--muted); margin-bottom:.75rem; }
+    :root {
+      --bg: #f0f4f8; --card: #ffffff; --border: #e2e8f0;
+      --text: #1a202c; --muted: #718096;
+      --amber: #d97706; --blue: #2563eb; --teal: #059669;
+      --red: #dc2626; --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117; --card: #1a1d27; --border: #2a2d3a;
+        --text: #e2e8f0; --muted: #8892a4;
+        --amber: #f59e0b; --blue: #378ADD; --teal: #1D9E75;
+        --red: #E24B4A; --shadow: 0 2px 12px rgba(0,0,0,0.3);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+    /* Header */
+    header { padding: 1.25rem 1.25rem 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+    .header-left h1 { font-size: 1.2rem; font-weight: 700; }
+    .header-left p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .live-badge { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 0.75rem; color: var(--teal); font-weight: 500; box-shadow: var(--shadow); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* Alert */
+    #alert { display: none; margin: 0.75rem 1.25rem; background: rgba(220,38,38,0.1); border: 1px solid var(--red); border-radius: 12px; padding: 0.75rem 1rem; font-size: 0.8rem; color: var(--red); }
+
+    /* Big cards */
+    .main-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.75rem 1.25rem; }
+    .main-card { background: var(--card); border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .main-card .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .main-card .value { font-size: 2.8rem; font-weight: 700; line-height: 1; }
+    .main-card .unit { font-size: 0.9rem; color: var(--muted); font-weight: 400; }
+    .main-card .trend { font-size: 0.72rem; color: var(--muted); margin-top: 0.4rem; }
+    .temp-val { color: var(--amber); }
+    .hum-val { color: var(--blue); }
+
+    /* Info row */
+    .info-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0 1.25rem 0.75rem; }
+    .info-card { background: var(--card); border-radius: 14px; padding: 0.9rem 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .info-card .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+    .info-card .val { font-size: 1rem; font-weight: 600; color: var(--text); }
+
+    /* Charts */
+    .chart-section { padding: 0 1.25rem 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .chart-card { background: var(--card); border-radius: 16px; padding: 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .chart-card h3 { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-bottom: 0.75rem; }
+    .chart-wrap { position: relative; height: 140px; }
+
+    /* Log */
+    .log-section { padding: 0 1.25rem 2rem; }
+    .log-card { background: var(--card); border-radius: 16px; padding: 1rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .log-card h3 { font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-bottom: 0.75rem; }
+    .log-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+    .log-row:last-child { border-bottom: none; }
+    .log-time { color: var(--muted); font-size: 0.75rem; }
+    .log-temp { color: var(--amber); font-weight: 600; }
+    .log-hum { color: var(--blue); font-weight: 600; }
+    .log-comfort { color: var(--muted); font-size: 0.72rem; }
+
+    /* Desktop override */
+    @media (min-width: 600px) {
+      header { padding: 1.5rem 2rem 1rem; }
+      .main-cards, .info-row { padding-left: 2rem; padding-right: 2rem; max-width: 700px; margin: 0 auto; width: 100%; }
+      .chart-section, .log-section { padding-left: 2rem; padding-right: 2rem; max-width: 700px; margin: 0 auto; width: 100%; }
+      #alert { margin-left: 2rem; margin-right: 2rem; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>🌡️ Smart Weather Monitor</h1>
-    <span><span class="dot"></span>Raspberry Pi 4 + DHT11 — Live</span>
+    <div class="header-left">
+      <h1>🌡️ Weather Monitor</h1>
+      <p>Raspberry Pi 4 + DHT11</p>
+    </div>
+    <div class="live-badge"><span class="dot"></span> LIVE</div>
   </header>
-  <main>
-    <div id="alert"></div>
-    <div class="grid">
-      <div class="card">
-        <div class="card-label">Temperature</div>
-        <div><span class="card-value temp-color" id="t">--</span><span class="card-unit"> °C</span></div>
-        <div class="card-sub" id="t-trend">Waiting…</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Humidity</div>
-        <div><span class="card-value hum-color" id="h">--</span><span class="card-unit"> %</span></div>
-        <div class="card-sub" id="h-trend">Waiting…</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Comfort Index</div>
-        <div class="card-value" id="comfort" style="font-size:1.2rem;margin-top:.6rem">--</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Last Updated</div>
-        <div class="card-value time-color" id="ts">--</div>
-        <div class="card-sub" id="count">0 readings</div>
-      </div>
+
+  <div id="alert"></div>
+
+  <div class="main-cards">
+    <div class="main-card">
+      <div class="label">Temperature</div>
+      <div><span class="value temp-val" id="t">--</span><span class="unit">°C</span></div>
+      <div class="trend" id="t-trend">Waiting…</div>
     </div>
-    <div class="charts">
-      <div class="chart-box">
-        <h3>Temperature over time (°C)</h3>
-        <div class="chart-wrap"><canvas id="tc"></canvas></div>
-      </div>
-      <div class="chart-box">
-        <h3>Humidity over time (%)</h3>
-        <div class="chart-wrap"><canvas id="hc"></canvas></div>
-      </div>
+    <div class="main-card">
+      <div class="label">Humidity</div>
+      <div><span class="value hum-val" id="h">--</span><span class="unit">%</span></div>
+      <div class="trend" id="h-trend">Waiting…</div>
     </div>
-    <div class="log-box">
-      <div class="section-title">Reading log</div>
-      <table>
-        <thead><tr><th>Time</th><th>Temp (°C)</th><th>Humidity (%)</th><th>Comfort</th><th>Status</th></tr></thead>
-        <tbody id="log"></tbody>
-      </table>
+  </div>
+
+  <div class="info-row">
+    <div class="info-card">
+      <div class="label">Comfort</div>
+      <div class="val" id="comfort">--</div>
     </div>
-  </main>
+    <div class="info-card">
+      <div class="label">Last Updated</div>
+      <div class="val" id="ts">--</div>
+      <div class="label" id="count" style="margin-top:4px">0 readings</div>
+    </div>
+  </div>
+
+  <div class="chart-section">
+    <div class="chart-card">
+      <h3>🌡 Temperature over time (°C)</h3>
+      <div class="chart-wrap"><canvas id="tc"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>💧 Humidity over time (%)</h3>
+      <div class="chart-wrap"><canvas id="hc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="log-section">
+    <div class="log-card">
+      <h3>📋 Reading log</h3>
+      <div id="log"></div>
+    </div>
+  </div>
+
   <script>
     const socket = io();
     let count = 0;
     const MAX = 20;
     const lbls = [], tData = [], hData = [];
+
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const gridColor = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+    const tickColor = dark ? '#8892a4' : '#718096';
+
     const tChart = new Chart(document.getElementById('tc'), {
-      type:'line',
-      data:{ labels:lbls, datasets:[{ data:tData, borderColor:'#EF9F27', backgroundColor:'rgba(239,159,39,.1)', tension:.4, pointRadius:2, borderWidth:2, fill:true }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ maxTicksLimit:5 }, grid:{ color:'rgba(255,255,255,.05)' } }, y:{ ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,.05)' } } } }
+      type: 'line',
+      data: { labels: lbls, datasets: [{ data: tData, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', tension: 0.4, pointRadius: 2, borderWidth: 2, fill: true }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 5, color: tickColor, font: { size: 10 } }, grid: { color: gridColor } }, y: { ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } } } }
     });
     const hChart = new Chart(document.getElementById('hc'), {
-      type:'line',
-      data:{ labels:lbls, datasets:[{ data:hData, borderColor:'#378ADD', backgroundColor:'rgba(55,138,221,.1)', tension:.4, pointRadius:2, borderWidth:2, fill:true }] },
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ maxTicksLimit:5 }, grid:{ color:'rgba(255,255,255,.05)' } }, y:{ min:0, max:100, ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,.05)' } } } }
+      type: 'line',
+      data: { labels: lbls, datasets: [{ data: hData, borderColor: '#378ADD', backgroundColor: 'rgba(55,138,221,0.1)', tension: 0.4, pointRadius: 2, borderWidth: 2, fill: true }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { maxTicksLimit: 5, color: tickColor, font: { size: 10 } }, grid: { color: gridColor } }, y: { min: 0, max: 100, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } } } }
     });
+
     const logRows = [];
+
     socket.on('sensor_update', d => {
       count++;
       document.getElementById('t').textContent = d.temperature ?? '--';
@@ -112,25 +162,34 @@
       document.getElementById('ts').textContent = d.timestamp ?? '--';
       document.getElementById('comfort').textContent = d.comfort ?? '--';
       document.getElementById('count').textContent = count + ' readings';
+
       if (d.temperature !== null) {
         lbls.push(d.timestamp); tData.push(d.temperature); hData.push(d.humidity);
         if (lbls.length > MAX) { lbls.shift(); tData.shift(); hData.shift(); }
         tChart.update('none'); hChart.update('none');
       }
+
       const alertEl = document.getElementById('alert');
-      if (d.temperature >= 40) { alertEl.style.display='block'; alertEl.textContent='⚠️ Temperature too high: '+d.temperature+'°C'; }
-      else if (d.humidity >= 85) { alertEl.style.display='block'; alertEl.textContent='⚠️ Very high humidity: '+d.humidity+'%'; }
-      else { alertEl.style.display='none'; }
+      if (d.temperature >= 35) { alertEl.style.display = 'block'; alertEl.textContent = '⚠️ High temperature: ' + d.temperature + '°C'; }
+      else if (d.humidity >= 85) { alertEl.style.display = 'block'; alertEl.textContent = '⚠️ High humidity: ' + d.humidity + '%'; }
+      else { alertEl.style.display = 'none'; }
+
       if (tData.length > 1) {
-        const td = (d.temperature - tData[tData.length-2]).toFixed(1);
-        const hd = (d.humidity - hData[hData.length-2]).toFixed(0);
-        document.getElementById('t-trend').textContent = (td>=0?'▲ ':'▼ ')+Math.abs(td)+'°C vs last';
-        document.getElementById('h-trend').textContent = (hd>=0?'▲ ':'▼ ')+Math.abs(hd)+'% vs last';
+        const td = (d.temperature - tData[tData.length - 2]).toFixed(1);
+        const hd = (d.humidity - hData[hData.length - 2]).toFixed(0);
+        document.getElementById('t-trend').textContent = (td >= 0 ? '▲ ' : '▼ ') + Math.abs(td) + '°C vs last';
+        document.getElementById('h-trend').textContent = (hd >= 0 ? '▲ ' : '▼ ') + Math.abs(hd) + '% vs last';
       }
-      logRows.unshift({ time:d.timestamp, t:d.temperature, h:d.humidity, c:d.comfort, s:d.status });
-      if (logRows.length > 15) logRows.pop();
+
+      logRows.unshift({ time: d.timestamp, t: d.temperature, h: d.humidity, c: d.comfort });
+      if (logRows.length > 10) logRows.pop();
       document.getElementById('log').innerHTML = logRows.map(r =>
-        `<tr><td>${r.time}</td><td class="tbl-temp">${r.t??'--'}</td><td class="tbl-hum">${r.h??'--'}</td><td>${r.c??'--'}</td><td class="${r.s==='OK'?'tbl-ok':'tbl-err'}">${r.s}</td></tr>`
+        `<div class="log-row">
+          <span class="log-time">${r.time}</span>
+          <span class="log-temp">${r.t ?? '--'}°C</span>
+          <span class="log-hum">${r.h ?? '--'}%</span>
+          <span class="log-comfort">${r.c ?? '--'}</span>
+        </div>`
       ).join('');
     });
   </script>
